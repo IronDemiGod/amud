@@ -40,6 +40,14 @@ mkdir -p "$DEST"
 cp "$AMDL" "$DEST/amdl.exe"
 cp "$COVERFIX" "$DEST/coverfix.exe"
 echo "[deploy] amdl.exe, coverfix.exe ($FROM)"
+# dedup is not in the release builds, so it always comes from the local build.
+DEDUP="$WORK/dist/windows/dedup.exe"
+if [ -f "$DEDUP" ]; then
+  cp "$DEDUP" "$DEST/dedup.exe"
+  echo "[deploy] dedup.exe (local build of $(date -r "$DEDUP" '+%Y-%m-%d %H:%M'))"
+else
+  echo "[deploy] dedup.exe not copied: no local build, run scripts/build-amdl.sh"
+fi
 
 if [ -n "$WITH_WRAPPER" ]; then
   W="$WORK/dist/wrapper-lite-win"
