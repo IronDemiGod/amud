@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Builds amdl and coverfix for Linux and Windows (amd64) into ../amud-work/dist/.
-#   dist/linux/{amdl,coverfix}   dist/windows/{amdl.exe,coverfix.exe}
+# Builds amdl, coverfix and dedup for Linux and Windows (amd64) into ../amud-work/dist/.
+#   dist/linux/{amdl,coverfix,dedup}   dist/windows/{amdl,coverfix,dedup}.exe
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 # Build outputs, downloads and the Linux run folder live outside the repo, in
@@ -22,10 +22,12 @@ go test ./internal/... ./cmd/... >/dev/null
 echo "[amdl] building linux..."
 go build -trimpath -ldflags="$LDFLAGS" -o "$WORK/dist/linux/amdl" .
 go build -trimpath -ldflags="-s -w" -o "$WORK/dist/linux/coverfix" ./cmd/coverfix
+go build -trimpath -ldflags="-s -w" -o "$WORK/dist/linux/dedup" ./cmd/dedup
 
 echo "[amdl] building windows..."
 CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags="$LDFLAGS" -o "$WORK/dist/windows/amdl.exe" .
 CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o "$WORK/dist/windows/coverfix.exe" ./cmd/coverfix
+CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o "$WORK/dist/windows/dedup.exe" ./cmd/dedup
 
 # run/ is where amdl is used on Linux: config.yaml plus links to the builds.
 mkdir -p "$WORK/run"
